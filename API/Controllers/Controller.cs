@@ -1,40 +1,39 @@
-﻿using Core.Domain;
-using Application.IService;
-using Microsoft.AspNetCore.Mvc;
+﻿using Application.Commands;
 using Application.DTOs;
+using Application.Queries;
+using Core.Domain;
+using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
 {
-
     [ApiController]
     [Route("api/[controller]")]
-    public class EmployeeController(IEmployeeService _employeeService) : ControllerBase
+    public class EmployeesController(
+        AddEmployeeCommandHandler addHandler,
+        GetAllEmployeesQueryHandler getAllHandler) : ControllerBase
     {
+        private readonly AddEmployeeCommandHandler _addHandler = addHandler;
+        private readonly GetAllEmployeesQueryHandler _getAllHandler = getAllHandler;
 
-        [HttpGet("GetAllEmployees")]
-        public IActionResult GetAllEmployees()
+        [HttpGet]
+        public IActionResult GetAll()
         {
-            var employees = _employeeService.GetAllEmployees();
+            var query = new GetAllEmployeesQuery();
+            var employees = _getAllHandler.Handle(query);
             return Ok(employees);
         }
 
-        [HttpPost("AddEmployee")]
-        public IActionResult AddEmployee([FromBody] EmployeeDto employeeDto)
+        [HttpPost]
+        public IActionResult AddEmployee([FromBody] AddEmployeeDto dto)
         {
-            if (employeeDto == null)
+            var command = new AddEmployeeCommand
             {
-                return BadRequest("Employee data is null.");
-            }
-
-            var employee = new Employee
-            {
-                Age = employeeDto.Age,
-                Name = employeeDto.Name
+                Name = dto.Name,
+                Age = dto.Age,
             };
 
-            _employeeService.AddEmployee(employee);
+            _addHandler.Handle(command);
             return Ok();
         }
-
     }
 }

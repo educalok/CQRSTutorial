@@ -1,13 +1,19 @@
-using Application.IService;
-using Application.Service;
+using Application.Commands;
+using Application.Queries;
 using Infrastructure.IRepository;
 using Infrastructure.Repository;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+// Repository
 builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
-builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+
+// Command Handlers
+builder.Services.AddScoped<AddEmployeeCommandHandler>();
+
+// Query Handlers
+builder.Services.AddScoped<GetAllEmployeesQueryHandler>();
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
